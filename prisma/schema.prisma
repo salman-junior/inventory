@@ -1,0 +1,100 @@
+generator client {
+    provider = "prisma-client-js"
+}
+
+datasource db {
+    provider = "mysql"
+    url      = env("DATABASE_URL")
+    //menggunakan prisma6
+}
+
+model user {
+    id         Int          @id @default(autoincrement())
+    name       String       @db.VarChar(255)
+    email      String       @unique @db.VarChar(255)
+    no_telp    String       @db.VarChar(20)
+    role       RoleUser
+    password   String       @db.VarChar(255)
+    createdAt  DateTime     @default(now())
+    updatedAt  DateTime     @updatedAt
+    peminjaman peminjaman[]
+}
+
+model supplier {
+    id        Int      @id @default(autoincrement())
+    nama      String   @db.VarChar(255)
+    alamat    String   @db.VarChar(255)
+    no_telp   String   @db.VarChar(20)
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+
+    barang barang[]
+}
+
+model barang {
+    id          Int          @id @default(autoincrement())
+    nama        String       @db.VarChar(255)
+    gambar      String?      @db.VarChar(255)
+    harga       Int
+    kategori    String       @db.VarChar(255)
+    jumlah      Int
+    satuan      SatuanBarang
+    supplier_id Int
+    createdAt   DateTime     @default(now())
+    updatedAt   DateTime     @updatedAt
+
+    supplier     supplier     @relation(fields: [supplier_id], references: [id])
+    peminjaman   peminjaman[]
+    barang_rusak rusak[]
+}
+
+model peminjaman {
+    id                   Int              @id @default(autoincrement())
+    user_id              Int
+    barang_id            Int
+    jumlah               Int
+    tanggal_peminjaman   DateTime         @db.Date
+    tanggal_pengembalian DateTime         @db.Date
+    status               StatusPeminjaman
+    keterangan           String?          @db.VarChar(255)
+    createdAt            DateTime         @default(now())
+    updatedAt            DateTime         @updatedAt
+
+    user   user   @relation(fields: [user_id], references: [id])
+    barang barang @relation(fields: [barang_id], references: [id])
+}
+
+model rusak {
+    id            Int         @id @default(autoincrement())
+    barang_id     Int
+    jumlah        Int
+    status        StatusRusak
+    tanggal_rusak DateTime    @db.Date
+    keterangan    String?     @db.VarChar(255)
+    bukti         String?     @db.VarChar(255)
+    createdAt     DateTime    @default(now())
+
+    barang barang @relation(fields: [barang_id], references: [id])
+}
+
+enum StatusRusak {
+    Parah
+    Ringan
+}
+
+enum StatusPeminjaman {
+    dipinjam
+    dikembalikan
+    rusak
+}
+
+enum SatuanBarang {
+    pcs
+    kg
+    liter
+}
+
+enum RoleUser {
+    admin
+    user
+}
