@@ -1,26 +1,35 @@
-import express, { json } from "express";
-import cors from 'cors';
-import dotenv from "dotenv";
-import prisma from "./config/prisma.js";
+import express from  "express";
+// import { configDotenv } from "dotenv";
+import "dotenv/config";
+import cors from    "cors"
 
-dotenv.config();     
+//import route
+import userRouter from "./routes/userRoutes.js" 
+import barangRouter from "./routes/barangRoutes.js";
+import supplierRoutes from "./routes/supplierRoutes.js";
+import authRouter from "./routes/authRoutes.js";
+import peminjamanRoutes from "./routes/peminjamanRoute.js";
+import pengembalianRouter from "./routes/pengembalianRoutes.js";
+import rusakRoutes from "./routes/rusakRoutes.js";
+
+// configDotenv();
 
 const app = express();
-//const port = process.env.PORT || 3000;
-
+app.use(express.json())
 app.use(cors());
-app.use(json());
+// const userRouter = router;
+const port = process.env.PORT;
 
-app.get('/', async(req, res) => {
-    try{
-        await prisma.$connect();
-        res.send("Connected to database successfsully");
-    }catch(err){
-        console.log("Error connecting to database:", err);
-        res.status(500).send("Error connecting to database");
-    }
-});
+//api
+app.use("/api/users", userRouter);
+app.use("/api/barang", barangRouter);
+app.use("/api/supplier", supplierRoutes);
+app.use("/api/auth", authRouter);
+app.use("/api/peminjaman", peminjamanRoutes);
+app.use("/api/pengembalian", pengembalianRouter);
+app.use("/api/rusak", rusakRoutes);
 
-app.listen(3000, () => {
-    console.log(`server running on port 3000`);
-})
+app.listen(port, () => {
+    console.log(`server running on http://localhost:${port}`);
+} )
+
